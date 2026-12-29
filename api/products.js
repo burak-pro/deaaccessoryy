@@ -9,15 +9,21 @@ export default async function handler(req, res) {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${process.env.dea}`,
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        'User-Agent': 'DeaAccessoryy-Storefront/1.0'
       }
     });
 
+    const rawText = await response.text();
+
     if (!response.ok) {
-      return res.status(response.status).json({ error: `Shopier API hatası: ${response.status}` });
+      return res.status(response.status).json({
+        error: `Shopier API hatası: ${response.status}`,
+        detay: rawText
+      });
     }
 
-    const data = await response.json();
+    const data = JSON.parse(rawText);
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate');
     return res.status(200).json(data);
   } catch (error) {
