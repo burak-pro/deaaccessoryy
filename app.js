@@ -38,6 +38,644 @@
     ]
   };
 
+  /*
+   * Yedek Ürün Kataloğu:
+   * /api/products uç noktasından veri gelmezse veya Shopier API hata dönerse
+   * "Takılarımız" vitrini ve Günün AI Kombinleri bozulmadan görünür.
+   */
+  const FALLBACK_CATEGORIES = [
+    "Tümü",
+    "Küpe",
+    "Kolye",
+    "Yüzük",
+    "Bileklik",
+    "Halhal",
+    "Şahmeran",
+    "Toka",
+    "Boncuk kolye",
+    "Kıkırdak küpe"
+  ];
+
+  const FALLBACK_PRODUCTS = [
+    {
+      id: "41244546",
+      title: "Shell Burgu Halka Küpe",
+      category: "Küpe",
+      categories: ["Küpe"],
+      price: 340,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 9,
+      tier: "VİP",
+      featured: 1,
+      material: "316L Çelik · 18K Gold Kaplama",
+      image: "assets/prod-kupe-shell.jpg",
+      images: ["assets/prod-kupe-shell.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Kararmaya Dayanıklı", "Hafif Ağırlık", "Klips Kilit"],
+      description: "Doğal burgu formuyla günlük kombini tek dokunuşla yükselten VİP halka küpe. Kulakta ağırlık yapmayan dengeli yapıdadır.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/41244546"
+    },
+    {
+      id: "42283447",
+      title: "Sculpt Form VİP Yüzük",
+      category: "Yüzük",
+      categories: ["Yüzük"],
+      price: 390,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 6,
+      tier: "VİP",
+      featured: 2,
+      material: "VİP Gold Kaplama Çelik",
+      image: "assets/prod-yuzuk-sculpt.jpg",
+      images: ["assets/prod-yuzuk-sculpt.jpg"],
+      finishes: ["gold"],
+      finishLabels: { gold: "Gold" },
+      specs: ["Ayarlanabilir Form", "Parlak Yüzey", "Antialerjik"],
+      description: "Yumuşak kıvrımlı modern silüetiyle tek başına ya da ince yüzüklerle üst üste kullanılmaya uygun VİP yüzük tasarımı.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/42283447"
+    },
+    {
+      id: "47399117",
+      title: "Lotus Madalyon İkili Kolye",
+      category: "Kolye",
+      categories: ["Kolye"],
+      price: 460,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 4,
+      tier: "ÇELİK",
+      featured: 3,
+      material: "316L Paslanmaz Çelik",
+      image: "assets/prod-kolye-lotus.jpg",
+      images: ["assets/prod-kolye-lotus.jpg"],
+      finishes: ["gold"],
+      finishLabels: { gold: "Gold" },
+      specs: ["Suya Dayanıklı", "Ayarlı Uzatma", "İkili Zincir"],
+      description: "Ataş zincir ve dokulu lotus madalyonun kusursuz uyumu. Beyaz gömlekten triko elbiseye kadar zahmetsiz bir katman etkisi yaratır.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/47399117"
+    },
+    {
+      id: "42283423",
+      title: "Nova Kalın Halka Küpe",
+      category: "Küpe",
+      categories: ["Küpe"],
+      price: 290,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 12,
+      tier: "ÇELİK",
+      featured: 4,
+      material: "316L Paslanmaz Çelik",
+      image: "assets/prod-kupe-nova.jpg",
+      images: ["assets/prod-kupe-nova.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Suya Dayanıklı", "Klasik Form", "Nikel İçermez"],
+      description: "Her takı kutusunun vazgeçilmezi olan pürüzsüz bombeli halka küpe. Gold ve gümüş ton seçenekleriyle.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/42283423"
+    },
+    {
+      id: "46316061",
+      title: "Aura Zirkon VİP Yüzük",
+      category: "Yüzük",
+      categories: ["Yüzük"],
+      price: 440,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 5,
+      tier: "VİP",
+      featured: 5,
+      material: "VİP Seri · Zirkon Taşlı",
+      image: "assets/prod-yuzuk-aura.jpg",
+      images: ["assets/prod-yuzuk-aura.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Işıltılı Zirkon", "Özel Seri", "Hediye Kutusuna Uygun"],
+      description: "Özel günlerde ve akşam davetlerinde zarif bir odak noktası oluşturan taşlı VİP yüzük modeli.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/46316061"
+    },
+    {
+      id: "38817655",
+      title: "Chain Stack Çelik Bileklik",
+      category: "Bileklik",
+      categories: ["Bileklik"],
+      price: 380,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 7,
+      tier: "ÇELİK",
+      featured: 6,
+      material: "316L Paslanmaz Çelik",
+      image: "assets/prod-bileklik-stack.jpg",
+      images: ["assets/prod-bileklik-stack.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Saat Yanına Uygun", "Ayarlanabilir Boy", "Kararmaz"],
+      description: "Farklı zincir dokularıyla saat kombini yapmayı sevenler için sade ama karakterli çelik bileklik.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/38817655"
+    },
+    {
+      id: "41244534",
+      title: "Sedef Daire Kolye & Küpe",
+      category: "Kolye",
+      categories: ["Kolye"],
+      price: 540,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 3,
+      tier: "VİP",
+      featured: 7,
+      material: "Sedef Taş · VİP Kaplama",
+      image: "assets/prod-kolye-sedef.jpg",
+      images: ["assets/prod-kolye-sedef.jpg"],
+      finishes: ["gold"],
+      finishLabels: { gold: "Gold" },
+      specs: ["Doğal Sedef Doku", "Uyumlu Set", "Zarif Işıltı"],
+      description: "Doğal sedef yansımasını altın çerçeveyle buluşturan uyumlu kolye ve küpe ikilisi.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/41244534"
+    },
+    {
+      id: "37310716",
+      title: "Barok İnci Mini Halka",
+      category: "Küpe",
+      categories: ["Küpe"],
+      price: 310,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 8,
+      tier: "TASARIM",
+      featured: 8,
+      material: "İnci Detay · Çelik Gövde",
+      image: "assets/prod-kupe-pearl.jpg",
+      images: ["assets/prod-kupe-pearl.jpg"],
+      finishes: ["gold"],
+      finishLabels: { gold: "Gold" },
+      specs: ["Barok İnci", "Günlük Kullanım", "Hafif Yapı"],
+      description: "Mini altın halkadan sarkan organik barok inci detayıyla romantik ve modern bir duruş.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/37310716"
+    },
+    {
+      id: "37310681",
+      title: "Lina İnce Şahmeran",
+      category: "Şahmeran",
+      categories: ["Şahmeran"],
+      price: 295,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 6,
+      tier: "TASARIM",
+      featured: 9,
+      material: "316L Çelik İnce Zincir",
+      image: "assets/prod-sahmeran-lina.jpg",
+      images: ["assets/prod-sahmeran-lina.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Ayarlı Halka", "Tüy Gibi Hafif", "Minimal Tasarım"],
+      description: "El üstünde zarifçe uzanan ince zincir şahmeran. Tekli ya da ince bilekliklerle birlikte kullanılabilir.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy/37310681"
+    },
+    {
+      id: "preview-toka-01",
+      title: "Ivory Mandal Toka Seti",
+      category: "Toka",
+      categories: ["Toka"],
+      price: 220,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 11,
+      tier: "TASARIM",
+      featured: 10,
+      material: "Mat Asetat & Gold Metal",
+      image: "assets/prod-toka-ivory.jpg",
+      images: ["assets/prod-toka-ivory.jpg"],
+      finishes: ["tortoise", "gold"],
+      finishLabels: { tortoise: "Krem / Kemik", gold: "Gold" },
+      specs: ["Güçlü Yay", "Saçı Yıpratmaz", "Günlük Kullanım"],
+      description: "Sade saç toplamalara anında şıklık katan krem tonlu mandal toka ve gold detaylı saç iğnesi seti.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-boncuk-01",
+      title: "Renkli Cam Boncuk Kolye",
+      category: "Boncuk kolye",
+      categories: ["Boncuk kolye"],
+      price: 250,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 5,
+      tier: "TASARIM",
+      featured: 11,
+      material: "El Dizimi Cam Boncuk",
+      image: "assets/prod-boncuk-color.jpg",
+      images: ["assets/prod-boncuk-color.jpg"],
+      finishes: ["multi"],
+      finishLabels: { multi: "Çok Renkli" },
+      specs: ["Uzatma Zincirli", "Canlı Tonlar", "El İşçiliği"],
+      description: "Beyaz tişört ve yazlık keten elbiselere neşe katan çok renkli ince cam boncuk choker kolye.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-kikirdak-01",
+      title: "Twin Kıkırdak Halka Set",
+      category: "Kıkırdak küpe",
+      categories: ["Kıkırdak küpe"],
+      price: 240,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 10,
+      tier: "ÇELİK",
+      featured: 12,
+      material: "316L Çelik · Hipoalerjenik",
+      image: "assets/prod-kikirdak-twin.jpg",
+      images: ["assets/prod-kikirdak-twin.jpg"],
+      finishes: ["gold", "silver", "rose"],
+      finishLabels: { gold: "Gold", silver: "Silver", rose: "Rose" },
+      specs: ["Çoklu Delik Uyumu", "Hafif Yapı", "Kararmaz"],
+      description: "Kulağı kademeli saran iki farklı boyda minimal halka küpe seti. Gün boyu konforlu kullanım sağlar.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-halhal-01",
+      title: "Dainty Zincir Halhal",
+      category: "Halhal",
+      categories: ["Halhal"],
+      price: 230,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 8,
+      tier: "ÇELİK",
+      featured: 13,
+      material: "316L Paslanmaz Çelik",
+      image: "assets/prod-halhal-dainty.jpg",
+      images: ["assets/prod-halhal-dainty.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Deniz & Havuz Uygun", "Ayarlı Boy", "Minimal"],
+      description: "Sıcak günlerin ve tatil kombinlerinin zarif tamamlayıcısı ince çelik zincir halhal.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-bileklik-02",
+      title: "Vela Kelepçe Bileklik",
+      category: "Bileklik",
+      categories: ["Bileklik"],
+      price: 490,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 4,
+      tier: "VİP",
+      featured: 14,
+      material: "VİP Çelik Kelepçe",
+      image: "assets/prod-bileklik-vela.jpg",
+      images: ["assets/prod-bileklik-vela.jpg"],
+      finishes: ["gold", "rose", "silver"],
+      finishLabels: { gold: "Gold", rose: "Rose Gold", silver: "Silver" },
+      specs: ["Menteşeli Kilit", "Çift Çember Detay", "VİP Seri"],
+      description: "İkili kesişen halkası ve ince taş hattıyla hem ofis hem davet stiline uyum sağlayan kelepçe bileklik.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-kolye-03",
+      title: "Sienna Damla Taşlı Kolye",
+      category: "Kolye",
+      categories: ["Kolye"],
+      price: 360,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 5,
+      tier: "VİP",
+      featured: 15,
+      material: "Çelik Zincir · Renkli Taş",
+      image: "assets/prod-kolye-ruby.jpg",
+      images: ["assets/prod-kolye-ruby.jpg"],
+      finishes: ["gold"],
+      finishLabels: { gold: "Gold / Yakut" },
+      specs: ["Kalın Zincir", "Faset Kesim Taş", "Zarif Işıltı"],
+      description: "Güçlü altın zincir ile derin bordo-kırmızı damla taşın dikkat çekici kontrastı.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-yuzuk-03",
+      title: "Vera Minimal Çelik Yüzük",
+      category: "Yüzük",
+      categories: ["Yüzük"],
+      price: 210,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 14,
+      tier: "ÇELİK",
+      featured: 16,
+      material: "316L Paslanmaz Çelik",
+      image: "assets/prod-yuzuk-vera.jpg",
+      images: ["assets/prod-yuzuk-vera.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Kararmaz", "Kombinlik", "Günlük Seri"],
+      description: "İnce dokulu sade yüzeyiyle çoklu yüzük kombinlerinin en kullanışlı temel parçası.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-kupe-04",
+      title: "Solis Kalp Formlu Küpe",
+      category: "Küpe",
+      categories: ["Küpe"],
+      price: 350,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 2,
+      tier: "VİP",
+      featured: 17,
+      material: "Dokulu Gold Kaplama Çelik",
+      image: "assets/prod-kupe-heart.jpg",
+      images: ["assets/prod-kupe-heart.jpg"],
+      finishes: ["gold"],
+      finishLabels: { gold: "Gold" },
+      specs: ["Işın Dokulu Yüzey", "Statement Boy", "Son 2 adet"],
+      description: "Güneş ışınlarını andıran dokulu kalp formuyla yüzü aydınlatan ikonik tasarım küpe.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-toka-02",
+      title: "Sedef Saç Tokası",
+      category: "Toka",
+      categories: ["Toka"],
+      price: 195,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 7,
+      tier: "TASARIM",
+      featured: 18,
+      material: "Sedef Efektli Asetat",
+      image: "assets/prod-toka-sedef.jpg",
+      images: ["assets/prod-toka-sedef.jpg"],
+      finishes: ["gold", "tortoise"],
+      finishLabels: { gold: "Gold Detay", tortoise: "Sedef Krem" },
+      specs: ["Kaymayan Tutuş", "Zarif Form", "Günlük Şıklık"],
+      description: "Yarım toplama ve ense topuzları için zarif inci dokunuşlu krem sedef saç tokası.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    },
+    {
+      id: "preview-kikirdak-02",
+      title: "Orbit Kalın Kıkırdak Küpe",
+      category: "Kıkırdak küpe",
+      categories: ["Kıkırdak küpe"],
+      price: 260,
+      currency: "TRY",
+      inStock: true,
+      stockQuantity: 9,
+      tier: "ÇELİK",
+      featured: 19,
+      material: "316L Çelik · Çift Ton",
+      image: "assets/prod-kikirdak-orbit.jpg",
+      images: ["assets/prod-kikirdak-orbit.jpg"],
+      finishes: ["gold", "silver"],
+      finishLabels: { gold: "Gold", silver: "Silver" },
+      specs: ["Modern Oval Form", "Suya Dayanıklı", "Rahat Kilit"],
+      description: "Gold ve gümüş tonlarını karıştırmayı sevenler için parlak oval kıkırdak ve kulak memesi küpesi.",
+      shopierUrl: "https://www.shopier.com/deaaccessoryy"
+    }
+  ];
+
+  function stripHtml(input) {
+    return String(input || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function parsePriceNumber(val) {
+    if (typeof val === "number" && Number.isFinite(val)) return val;
+    if (typeof val === "string") {
+      const cleaned = val.replace(/[^\d.,-]/g, "").replace(",", ".");
+      const num = parseFloat(cleaned);
+      if (Number.isFinite(num)) return num;
+    }
+    return 0;
+  }
+
+  function extractShopierList(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (payload && Array.isArray(payload.data)) return payload.data;
+    if (payload && Array.isArray(payload.items)) return payload.items;
+    if (payload && Array.isArray(payload.products)) return payload.products;
+    return [];
+  }
+
+  function isInactiveShopierProduct(raw) {
+    const status = String(raw?.status || "").toLocaleLowerCase("tr-TR");
+    return (
+      status === "draft" ||
+      status === "archived" ||
+      status === "deleted" ||
+      status === "passive" ||
+      raw?.isActive === false
+    );
+  }
+
+  function mapShopierProduct(raw, idx) {
+    const id = String(raw.id ?? raw.productId ?? `shopier-${idx + 1}`);
+    const title = stripHtml(raw.title || raw.name || "deaaccessoryy Ürün");
+    const rawDesc = stripHtml(raw.description || "") || "deaaccessoryy özenle seçilmiş aksesuar tasarımı.";
+    const description = rawDesc.length > 260 ? `${rawDesc.slice(0, 257).trim()}…` : rawDesc;
+
+    // Fiyat eşleme (Shopier v1 priceData veya düz price/amount)
+    let price = 0;
+    let compareAtPrice = null;
+    if (raw.priceData && typeof raw.priceData === "object") {
+      const regular = parsePriceNumber(raw.priceData.price);
+      const discounted = parsePriceNumber(raw.priceData.discountedPrice);
+      const hasDiscount = Boolean(raw.priceData.discount) && discounted > 0;
+      price = hasDiscount ? discounted : regular;
+      compareAtPrice = hasDiscount && regular > discounted ? regular : null;
+    } else {
+      price = parsePriceNumber(raw.price ?? raw.amount);
+    }
+
+    // Görsel eşleme (Shopier v1 media[] / images[] / image / imageUrl)
+    const images = [];
+    const addImg = candidate => {
+      const u = typeof candidate === "string" ? candidate : candidate?.url || candidate?.src;
+      if (typeof u === "string" && (/^https?:\/\//i.test(u) || u.startsWith("assets/")) && !images.includes(u)) {
+        images.push(u);
+      }
+    };
+    if (Array.isArray(raw.media)) {
+      [...raw.media]
+        .sort((a, b) => (a?.placement ?? 99) - (b?.placement ?? 99))
+        .forEach(item => {
+          if (item && String(item.type || "").toLowerCase() !== "video") addImg(item);
+        });
+    }
+    if (Array.isArray(raw.images)) raw.images.forEach(addImg);
+    addImg(raw.image);
+    addImg(raw.imageUrl);
+    addImg(raw.thumbnail);
+
+    // Kategori eşleme
+    const categories = [];
+    const addCat = val => {
+      const str = String(val || "").trim();
+      if (!str || str.toLocaleUpperCase("tr-TR").includes("2 AL 1")) return;
+      if (!categories.includes(str)) categories.push(str);
+    };
+    if (Array.isArray(raw.categories)) {
+      raw.categories.forEach(c => {
+        if (typeof c === "string") addCat(c);
+        else if (c && typeof c === "object") addCat(c.title || c.name);
+      });
+    }
+    if (raw.category) {
+      if (typeof raw.category === "string") addCat(raw.category);
+      else if (typeof raw.category === "object") addCat(raw.category.title || raw.category.name);
+    }
+    if (categories.length === 0) {
+      const titleLower = title.toLocaleLowerCase("tr-TR");
+      if (titleLower.includes("kıkırdak")) addCat("Kıkırdak küpe");
+      else if (titleLower.includes("küpe")) addCat("Küpe");
+      else if (titleLower.includes("boncuk") && titleLower.includes("kolye")) addCat("Boncuk kolye");
+      else if (titleLower.includes("kolye")) addCat("Kolye");
+      else if (titleLower.includes("yüzük")) addCat("Yüzük");
+      else if (titleLower.includes("şahmeran")) addCat("Şahmeran");
+      else if (titleLower.includes("bileklik") || titleLower.includes("kelepçe")) addCat("Bileklik");
+      else if (titleLower.includes("halhal")) addCat("Halhal");
+      else if (titleLower.includes("toka")) addCat("Toka");
+      else addCat("Koleksiyon");
+    }
+
+    // Stok eşleme
+    const statusStr = String(raw.stockStatus || raw.status || "").toLocaleLowerCase("tr-TR");
+    const outFlag = ["outofstock", "out_of_stock", "soldout", "inactive", "archived", "draft"].includes(statusStr);
+    let stockQuantity = null;
+    let inStock = !outFlag;
+    if (raw.stockQuantity !== undefined && raw.stockQuantity !== null && raw.stockQuantity !== "") {
+      const qty = Number(raw.stockQuantity);
+      if (Number.isFinite(qty)) {
+        stockQuantity = qty;
+        inStock = !outFlag && qty > 0;
+      }
+    } else if (Array.isArray(raw.variations) && raw.variations.length > 0) {
+      const qtys = raw.variations
+        .map(v => (v && v.stockQuantity !== undefined ? Number(v.stockQuantity) : NaN))
+        .filter(Number.isFinite);
+      if (qtys.length > 0) {
+        stockQuantity = qtys.reduce((a, b) => a + b, 0);
+        inStock = !outFlag && stockQuantity > 0;
+      }
+    }
+
+    // Seri ve materyal bilgisi
+    const metaUpper = `${title} ${description}`.toLocaleUpperCase("tr-TR");
+    const tier = metaUpper.includes("VİP") || metaUpper.includes("VIP")
+      ? "VİP"
+      : metaUpper.includes("ÇELİK") || metaUpper.includes("CELIK") || metaUpper.includes("316L")
+      ? "ÇELİK"
+      : "TASARIM";
+
+    const metaLower = `${title} ${description}`.toLocaleLowerCase("tr-TR");
+    const material =
+      metaLower.includes("316l") && metaLower.includes("gold")
+        ? "316L Çelik · Gold Kaplama"
+        : metaLower.includes("316l") || metaLower.includes("çelik")
+        ? "316L Paslanmaz Çelik"
+        : metaLower.includes("inci")
+        ? "İnci Detay · Tasarım"
+        : metaLower.includes("sedef")
+        ? "Sedef Taş · VİP Seri"
+        : metaLower.includes("boncuk")
+        ? "El Dizimi Boncuk"
+        : tier === "VİP"
+        ? "VİP Özel Seri Kaplama"
+        : "Tasarım Aksesuar";
+
+    // Renk/kaplama seçenekleri
+    const finishText = `${title} ${description} ${JSON.stringify(raw.variations || [])}`.toLocaleLowerCase("tr-TR");
+    const finishes = [];
+    const finishLabels = {};
+    const addFinish = (key, label) => {
+      if (!finishes.includes(key)) {
+        finishes.push(key);
+        finishLabels[key] = label;
+      }
+    };
+    if (finishText.includes("gold") || finishText.includes("altın")) addFinish("gold", "Gold");
+    if (finishText.includes("silver") || finishText.includes("gümüş") || finishText.includes("gumus")) addFinish("silver", "Silver");
+    if (finishText.includes("rose")) addFinish("rose", "Rose Gold");
+    if (finishText.includes("renkli") || finishText.includes("boncuk")) addFinish("multi", "Renkli");
+    if (finishText.includes("krem") || finishText.includes("kemik") || finishText.includes("tortoise")) addFinish("tortoise", "Krem / Kemik");
+    if (finishes.length === 0) addFinish("gold", "Standart");
+
+    // Satın alma / ürün linki eşleme
+    const shopierUrl =
+      (typeof raw.url === "string" && /^https?:\/\//i.test(raw.url) && raw.url) ||
+      (typeof raw.permalink === "string" && /^https?:\/\//i.test(raw.permalink) && raw.permalink) ||
+      (typeof raw.shopierUrl === "string" && /^https?:\/\//i.test(raw.shopierUrl) && raw.shopierUrl) ||
+      `${APP_CONFIG.shopierStoreUrl}/${encodeURIComponent(id)}`;
+
+    const specs = [];
+    if (tier === "ÇELİK") specs.push("Suya Dayanıklı");
+    if (tier === "VİP") specs.push("VİP Özel Seri");
+    if (stockQuantity !== null && stockQuantity > 0 && stockQuantity <= 5) {
+      specs.push(`Son ${stockQuantity} adet`);
+    } else if (inStock) {
+      specs.push("Stokta Mevcut");
+    }
+    specs.push("Shopier Güvencesi");
+
+    return {
+      id,
+      title,
+      category: categories[0],
+      categories,
+      price,
+      compareAtPrice,
+      currency: raw.priceData?.currency || raw.currency || "TRY",
+      inStock,
+      stockQuantity,
+      tier,
+      featured: idx + 1,
+      material,
+      image: images[0] || "assets/hero-main.jpg",
+      images,
+      finishes,
+      finishLabels,
+      specs,
+      description,
+      shopierUrl
+    };
+  }
+
+  function buildCategoriesFromProducts(products) {
+    const preferredOrder = [
+      "Küpe",
+      "Kolye",
+      "Yüzük",
+      "Bileklik",
+      "Halhal",
+      "Şahmeran",
+      "Toka",
+      "Boncuk kolye",
+      "Kıkırdak küpe"
+    ];
+    const set = new Set();
+    products.forEach(p => (p.categories || [p.category]).forEach(c => c && set.add(c)));
+    const sorted = Array.from(set).sort((a, b) => {
+      const ia = preferredOrder.findIndex(x => x.toLocaleLowerCase("tr-TR") === a.toLocaleLowerCase("tr-TR"));
+      const ib = preferredOrder.findIndex(x => x.toLocaleLowerCase("tr-TR") === b.toLocaleLowerCase("tr-TR"));
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b, "tr-TR");
+    });
+    return ["Tümü", ...sorted];
+  }
+
   const STORAGE_CART = "dea_cart_v2";
   const STORAGE_WISH = "dea_wish_v2";
 
@@ -549,11 +1187,11 @@
   }
 
   function renderSourceNote() {
-    if (state.source === "preview") {
+    if (state.source === "fallback") {
       els.sourceNote.hidden = false;
       els.sourceNote.innerHTML = `
         <span>
-          <strong>Önizleme Modu:</strong> Şu an yerel önizleme sunucusundaki temsili katalog gösteriliyor. Canlı Shopier ürünlerinizi bağlamak için Vercel veya Cloudflare Pages paneline <code>SHOPIER_PAT</code> ortam değişkenini ekleyin.
+          <strong>Yedek Katalog:</strong> Canlı Shopier API yanıtı alınamadığı için vitrinin yedek kataloğu gösteriliyor. Güncel stok ve siparişler için mağazamızı ziyaret edebilirsiniz.
         </span>
         <a href="${escapeHtml(APP_CONFIG.shopierStoreUrl)}" target="_blank" rel="noopener noreferrer">shopier.com/deaaccessoryy →</a>
       `;
@@ -1301,41 +1939,44 @@
       const res = await fetch(APP_CONFIG.apiEndpoint, {
         headers: { Accept: "application/json" }
       });
-      const payload = await res.json().catch(() => ({}));
 
-      if (!res.ok || !payload.ok) {
-        throw new Error(
-          payload.error || "Shopier ürün kataloğu şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin."
-        );
+      if (!res.ok) {
+        throw new Error(`API HTTP ${res.status}`);
       }
 
-      if (payload.shopierStoreUrl) {
-        APP_CONFIG.shopierStoreUrl = payload.shopierStoreUrl;
+      const payload = await res.json();
+      const rawItems = extractShopierList(payload);
+      const mapped = rawItems
+        .filter(raw => raw && !isInactiveShopierProduct(raw))
+        .map((raw, idx) => mapShopierProduct(raw, idx))
+        .filter(p => p.price > 0);
+
+      if (mapped.length === 0) {
+        throw new Error("Shopier API boş ürün listesi döndürdü.");
       }
 
-      state.source = payload.source || "shopier-api";
-      state.products = Array.isArray(payload.products) ? payload.products : [];
-      state.categories =
-        Array.isArray(payload.categories) && payload.categories.length > 0
-          ? payload.categories
-          : ["Tümü"];
+      state.source = "shopier-api";
+      state.products = mapped;
+      state.categories = buildCategoriesFromProducts(mapped);
 
-      // Sepette/favorilerde artık katalogda olmayan öğeleri temizle
+      // Canlı katalog geldiğinde artık yayında olmayan sepet/favori öğelerini temizle
       const validIds = new Set(state.products.map(p => p.id));
       state.cart = state.cart.filter(item => validIds.has(item.id));
       state.wishlist = state.wishlist.filter(id => validIds.has(id));
       saveJSON(STORAGE_CART, state.cart);
       saveJSON(STORAGE_WISH, state.wishlist);
-
+    } catch (err) {
+      console.warn("Shopier API verisi alınamadı, yedek katalog yüklendi:", err?.message || err);
+      state.source = "fallback";
+      state.error = null;
+      state.products = FALLBACK_PRODUCTS;
+      state.categories = FALLBACK_CATEGORIES;
+    } finally {
       const { key } = getIstanbulParts();
       state.outfitDateKey = key;
       if (els.outfitsDateLabel) els.outfitsDateLabel.textContent = getFormattedIstanbulDate();
       state.dailyOutfits = generateDailyOutfits(state.products, key);
-    } catch (err) {
-      state.error = err.message || "Shopier bağlantısı kurulamadı.";
-      state.products = [];
-      state.dailyOutfits = [];
-    } finally {
+
       state.loading = false;
       renderSourceNote();
       renderCategories();
